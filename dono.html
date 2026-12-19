@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel Central · Açaí Mania</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo.jpg"><link rel="apple-touch-icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="unidades.js?v=2"></script>
+<style>
+:root{--bg:#f6f3f8;--pn:#fff;--ln:#e4dbea;--tx:#22102d;--mu:#6a5876;--rx:#7a1fb0;--rxs:#f3e8fa;--ok:#0a7d1c;--oks:#e3f5e1;--al:#b3261e;--als:#fdeceb;--am:#8a5a00;--ams:#fff3d6}
+.escuro{--bg:#0c0810;--pn:#18111e;--ln:#34263f;--tx:#f5eefa;--mu:#b5a3c2;--rx:#cf8df5;--rxs:#2c1a3a;--ok:#6fdc7c;--oks:#12301a;--al:#ff9c94;--als:#3a1715;--am:#ffcf6b;--ams:#35270a}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--tx);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;font-size:15px;line-height:1.45;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--rx);outline-offset:2px}h1,h2,h3{line-height:1.15;text-wrap:balance}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 18px}.lg{width:100%;max-width:380px;background:var(--pn);border:1px solid var(--ln);border-radius:22px;padding:28px 24px;text-align:center}.lg img.l{width:92px;height:92px;border-radius:50%}.lg h1{font-size:23px;font-weight:800;margin-top:14px}.lg p{color:var(--mu);margin:4px 0 18px}
+.lg input{width:100%;padding:14px;border-radius:13px;border:1.5px solid var(--ln);background:var(--bg);margin-bottom:10px;font-size:16px}.lg .go{width:100%;padding:15px;border-radius:13px;background:#7a1fb0;color:#fff;font-weight:800;font-size:16px}#er{color:var(--al);min-height:22px;margin-top:10px}.demo{font-size:13.5px;color:var(--mu);margin-top:4px}
+.w{max-width:1180px;margin:0 auto;padding:18px 20px 60px}header{display:flex;align-items:center;gap:13px;flex-wrap:wrap}header .lo{width:52px;height:52px;border-radius:50%}header h1{font-size:21px;font-weight:800}header small{color:var(--mu);font-size:13.5px;display:block}.sp{flex:1}
+.lt img{height:46px;width:auto;display:block}.lt .ltE,.escuro .lt .ltC{display:none}.escuro .lt .ltE{display:block}
+.bt{border:1.5px solid var(--ln);background:var(--pn);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;white-space:nowrap;display:inline-block}.bt:hover{border-color:var(--rx)}
+.tag{font-size:12.5px;font-weight:800;border-radius:99px;padding:4px 11px;background:var(--ams);color:var(--am);white-space:nowrap}
+.tot{margin-top:20px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:18px 20px}.toh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.toh h2{font-size:17px;font-weight:800}
+.per{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px}.per button{padding:8px 13px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--mu)}.per button[aria-pressed=true]{background:#7a1fb0;color:#fff}
+.nm{display:flex;gap:14px 40px;flex-wrap:wrap;margin-top:14px}.nm b{display:block;font-size:29px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.nm span{color:var(--mu);font-size:13.5px}
+.cmp{margin-top:16px;display:grid;gap:10px}.cmp div{display:grid;grid-template-columns:128px 1fr auto;gap:12px;align-items:center;font-size:14px}.cmp i{height:12px;border-radius:4px;background:var(--rxs);overflow:hidden;display:block}.cmp u{display:block;height:100%;background:#7a1fb0;border-radius:4px}.escuro .cmp u{background:#a94be0}.cmp b{font-variant-numeric:tabular-nums}
+.us{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.u{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:15px;min-width:0}.uh{display:flex;gap:12px;align-items:flex-start}.uh div{flex:1;min-width:0}.uh h2{font-size:20px;font-weight:800}.uh small{color:var(--mu);font-size:13.5px}
+.ab{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;color:var(--al);padding:5px 0}.ab i{width:46px;height:27px;border-radius:99px;background:#a397ac;position:relative;transition:background .15s;flex:none}.ab i:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .15s}.ab[aria-checked=true]{color:var(--ok)}.ab[aria-checked=true] i{background:#0a8f1e}.ab[aria-checked=true] i:after{transform:translateX(19px)}
+.fal{background:var(--ams);color:var(--am);border-radius:13px;padding:11px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.fal u{white-space:nowrap}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.st div{background:var(--bg);border-radius:13px;padding:11px 6px;text-align:center}.st b{display:block;font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.st span{font-size:12.5px;color:var(--mu)}.st .nv{background:var(--als);color:var(--al)}.st .nv span{color:inherit}
+.vd{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}.vd b{font-weight:800}
+.ac{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:auto}.ac .ir{grid-column:1/-1;background:#7a1fb0;color:#fff;text-align:center;font-weight:800;padding:14px;border-radius:13px}.ac .bt{text-align:center;padding:10px 6px;white-space:normal}
+.pd{margin-top:16px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:18px 20px}.pd h2{font-size:17px;font-weight:800}.pd ul{list-style:none;padding:0;margin-top:8px}.pd li a{display:grid;grid-template-columns:54px 62px minmax(0,1fr) 130px 138px 92px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln);font-size:14.5px}.pd li:first-child a{border-top:0}.pd li a:hover b{color:var(--rx)}.pd .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd .h{color:var(--mu)}.pd .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.un{color:var(--rx);font-weight:700}
+.s{font-size:12.5px;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--rxs);color:var(--rx);justify-self:start;white-space:nowrap}.s.recebido{background:var(--als);color:var(--al)}.s.entregue{background:var(--oks);color:var(--ok)}.s.cancelado{background:var(--bg);color:var(--mu)}.vz{color:var(--mu);padding:14px 0 4px}
+#av{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:#22102d;color:#fff;border-radius:13px;padding:13px 18px;font-weight:700;opacity:0;visibility:hidden;transition:.2s;max-width:92vw}#av.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+@media(max-width:820px){.us{grid-template-columns:1fr}.pd li a{grid-template-columns:1fr auto;gap:3px 10px}.pd .h{order:5;grid-column:1}.pd .nu{display:none}.pd .un{order:4;grid-column:1}.pd .s{justify-self:end;order:6;grid-row:2/4;grid-column:2;align-self:center}.pd .v{order:2}.w{padding:14px 14px 50px}.sp.m{display:none}}
+@media(max-width:420px){.cmp div{grid-template-columns:104px 1fr auto;gap:9px}.nm{gap:12px 26px}.nm b{font-size:25px}.u,.tot,.pd{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="login"><form class="lg" id="fL"><img class="l" src="img/logo.jpg" alt="Açaí Mania"><h1>Painel Central</h1><p>Açaí Mania</p>
+  <input id="em" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="username"><input id="se" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password"><button class="go">Entrar</button>
+  <div id="er" role="alert"></div><div class="demo" id="dm" hidden>Modo demonstração: a senha é <b>1234</b>.</div></form></section>
+<div class="w" id="app" hidden>
+  <header><img class="lo" src="img/logo.jpg" alt=""><div><h1>Painel Central</h1><small id="dia"></small></div><span class="sp"></span><span class="tag" id="md" hidden>Demonstração</span><button class="bt" id="bT">Modo escuro</button><button class="bt" id="bS">Sair</button><span class="lt"><img class="ltE" src="img/lima-tech-escuro.png" alt="Lima Tech" width="538" height="180"><img class="ltC" src="img/lima-tech-claro.png" alt="Lima Tech" width="540" height="180"></span></header>
+  <section class="tot"><div class="toh"><h2>Vendas</h2><span class="sp"></span><div class="per" id="per" role="group" aria-label="Período"><button data-d="1" aria-pressed="true">Hoje</button><button data-d="7" aria-pressed="false">7 dias</button><button data-d="30" aria-pressed="false">30 dias</button></div></div><div class="nm" id="nm"></div><div class="cmp" id="cmp"></div></section>
+  <div class="us" id="us"></div>
+  <section class="pd"><h2>Pedidos de hoje</h2><ul id="pd"></ul></section>
+</div>
+<div id="av" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s), LISTA = UNID.LISTA, DEMO = UNID.DEMO;
+const R = v => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hm = t => new Date(t).toLocaleTimeString("pt-BR", { timeZone: "America/Manaus", hour: "2-digit", minute: "2-digit" });
+/* mesmo expediente do painel: até 6h da manhã conta no dia anterior */
+const diaISO = n => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Manaus" }).format(new Date(Date.now() - 6 * 36e5 - (n || 0) * 864e5));
+const ST = { recebido: "Novo", preparo: "Em preparo", pronto: "Pronto", saiu: "Saiu", entregue: "Finalizado", cancelado: "Cancelado" };
+const ls = { le(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, poe(k, v) { localStorage.setItem(k, JSON.stringify(v)); } };
+const aviso = t => { const a = $("#av"); a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 2800); };
+const venda = p => !p.alteraDe && !p.alteracaoDe && !p.tipo, vale = p => venda(p) && p.status !== "cancelado", aberto = p => !["entregue", "cancelado", "aplicada", "recusada"].includes(p.status);
+
+/* ---------- banco: as mesmas lojas que cada painel usa ---------- */
+const B = DEMO ? (() => {
+  const K = u => "demo_pedidos_" + u.id, ler = u => ls.le(K(u), []);
+  return {
+    async entrar(em, se) { if (se !== "1234") throw new Error("senha"); LISTA.forEach(u => localStorage.setItem(K(u) + "_login", em || "demo")); },
+    async sair() { LISTA.forEach(u => localStorage.removeItem(K(u) + "_login")); },
+    logado(cb) { cb(LISTA.every(u => localStorage.getItem(K(u) + "_login"))); },
+    ouvir(u, cb) {
+      const f = () => { const h = diaISO(), o = diaISO(1); cb({ ped: ler(u).filter(p => p.dia === h || (p.dia === o && aberto(p))), aberto: ls.le("demo_loja_" + u.id, {}).aberto !== false, menu: ls.le("demo_cardapio_" + u.id, null) }); };
+      const g = e => { if (!e.key || e.key.endsWith("_" + u.id)) f(); }; addEventListener("storage", g); f(); return () => removeEventListener("storage", g);
+    },
+    async abre(u, v) { ls.poe("demo_loja_" + u.id, { ...ls.le("demo_loja_" + u.id, {}), aberto: v, atualizado: Date.now() }); },
+    async desde(u, d) { return ler(u).filter(p => p.dia >= d); }
+  };
+})() : (() => {
+  const app = firebase.initializeApp({ apiKey: "AIzaSyDEJS-Or6d5r_jW1msG9C1PUXRvMVGOKG8", authDomain: "meucardapiodigital-ce935.firebaseapp.com", projectId: "meucardapiodigital-ce935", storageBucket: "meucardapiodigital-ce935.firebasestorage.app", messagingSenderId: "659762312330", appId: "1:659762312330:web:d195feea3b68c573822973" });
+  const L = u => app.firestore().collection("lojas").doc(u.id);
+  return {
+    entrar: (em, se) => app.auth().signInWithEmailAndPassword(em, se), sair: () => app.auth().signOut(), /* só o login do proprietário entra aqui. O login das unidades continua valendo no painel delas, por isso não é desconectado */
+    logado: cb => app.auth().onAuthStateChanged(u => { if (u && u.email !== UNID.CENTRAL) { if (TENTOU) $("#er").textContent = "Este e-mail é das unidades. O Painel Central tem login próprio."; return; } cb(!!u); }),
+    ouvir(u, cb, er) {
+      const x = { h: null, o: null, aberto: true, menu: null }, hj = diaISO(), on = diaISO(1), manda = () => { if (x.h && x.o) cb({ ped: [...x.h, ...x.o.filter(aberto)], aberto: x.aberto, menu: x.menu }); }, P = L(u).collection("pedidos"), C = L(u).collection("config");
+      const s = [P.where("dia", "==", hj).onSnapshot(q => { x.h = q.docs.map(d => d.data()); manda(); }, er), P.where("dia", "==", on).onSnapshot(q => { x.o = q.docs.map(d => d.data()); manda(); }, er),
+        C.doc("loja").onSnapshot(d => { x.aberto = !d.exists || d.data().aberto !== false; manda(); }, () => {}), C.doc("cardapio").onSnapshot(d => { x.menu = d.exists ? d.data() : null; manda(); }, () => {})];
+      return () => s.forEach(f => f());
+    },
+    abre: (u, v) => L(u).collection("config").doc("loja").set({ aberto: v, atualizado: Date.now() }, { merge: true }),
+    desde: async (u, d) => (await L(u).collection("pedidos").where("dia", ">=", d).get()).docs.map(x => x.data())
+  };
+})();
+
+/* ---------- tela ---------- */
+let TENTOU = false; const D = {}; let PARA = [], DIA = "", PER = 1, HIST = null;
+const cfg = u => { try { return JSON.parse((D[u.id].menu || {}).json || "{}").config || {}; } catch (e) { return {}; } };
+function cartao(u) {
+  const d = D[u.id], c = cfg(u), zap = c.whatsapp || u.whatsapp, v = d.ped.filter(venda), q = s => v.filter(p => p.status === s).length, ok = d.ped.filter(vale), mud = d.ped.filter(p => (p.tipo === "alteracao" || p.tipo === "cancelamento") && p.status === "recebido").length;
+  const lk = (t, tela) => `<a class="bt" href="${UNID.url("painel.html", u.k, tela ? "tela=" + tela : "")}">${t}</a>`;
+  return `<section class="u"><div class="uh"><div><h2>${esc(u.nome)}</h2><small>${esc(c.endereco || u.endereco)}</small></div><button class="ab" role="switch" aria-checked="${d.aberto}" aria-label="${esc(u.nome)} recebendo pedidos" data-ab="${u.id}"><span>${d.aberto ? "Aberta" : "Fechada"}</span><i></i></button></div>
+${zap ? "" : `<a class="fal" href="${UNID.url("painel.html", u.k, "tela=gloja")}"><span>Falta cadastrar o WhatsApp desta unidade.</span><u>Cadastrar</u></a>`}
+${mud ? `<a class="fal" href="${UNID.url("painel.html", u.k)}"><span>${mud === 1 ? "1 cliente pediu" : mud + " clientes pediram"} mudança ou cancelamento.</span><u>Ver</u></a>` : ""}
+<div class="st"><div class="${q("recebido") ? "nv" : ""}"><b>${q("recebido")}</b><span>Novos</span></div><div><b>${q("preparo")}</b><span>Em preparo</span></div><div><b>${q("pronto")}</b><span>Prontos</span></div><div><b>${q("saiu")}</b><span>Saíram</span></div></div>
+<div class="vd"><span>Hoje: ${ok.length} ${ok.length === 1 ? "pedido" : "pedidos"}</span><b>${R(ok.reduce((a, p) => a + (+p.total || 0), 0))}</b></div>
+<div class="ac"><a class="ir" href="${UNID.url("painel.html", u.k)}">Abrir painel ${esc(u.nome)}</a>${lk("Editar cardápio", "gcard")}${lk("Dados da loja", "gloja")}<a class="bt" target="_blank" href="${UNID.url("index.html", u.k)}">Ver cardápio</a></div></section>`;
+}
+function desenha() {
+  if (!LISTA.every(u => D[u.id])) return;
+  $("#dia").textContent = new Date(diaISO() + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const foco = document.activeElement && document.activeElement.dataset.ab; $("#us").innerHTML = LISTA.map(cartao).join(""); if (foco) { const b = document.querySelector(`[data-ab="${foco}"]`); b && b.focus(); }
+  const tot = LISTA.map(u => { const l = (PER === 1 ? D[u.id].ped : (HIST || {})[u.id] || []).filter(vale); return { u, q: l.length, v: l.reduce((a, p) => a + (+p.total || 0), 0) }; });
+  if (PER === 1 || HIST) {
+    const V = tot.reduce((a, t) => a + t.v, 0), Q = tot.reduce((a, t) => a + t.q, 0), mx = Math.max(...tot.map(t => t.v), 1);
+    $("#nm").innerHTML = `<div><b>${R(V)}</b><span>em vendas</span></div><div><b>${Q}</b><span>${Q === 1 ? "pedido" : "pedidos"}</span></div><div><b>${R(Q ? V / Q : 0)}</b><span>valor médio por pedido</span></div>`;
+    $("#cmp").innerHTML = tot.map(t => `<div><span>${esc(t.u.nome)}</span><i><u style="width:${t.v / mx * 100}%"></u></i><b>${R(t.v)}</b></div>`).join("");
+  }
+  const l = LISTA.flatMap(u => D[u.id].ped.filter(venda).map(p => ({ p, u }))).sort((a, b) => b.p.criado - a.p.criado);
+  $("#pd").innerHTML = l.length ? l.slice(0, 60).map(({ p, u }) => `<li><a href="${UNID.url("painel.html", u.k)}"><span class="h">${hm(p.criado)}</span><span class="h nu">#${esc(p.num)}</span><b class="n">${esc((p.cliente || {}).nome || "Sem nome")}</b><span class="un">${esc(u.nome)}</span><span class="s ${esc(p.status)}">${ST[p.status] || esc(p.status)}</span><span class="v">${R(p.total)}</span></a></li>`).join("") : `<li class="vz">Nenhum pedido hoje. Quando entrar um, ele aparece aqui na hora.</li>`;
+}
+async function periodo(n) {
+  PER = n; HIST = null; document.querySelectorAll("#per button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.d === n));
+  if (n > 1) { $("#nm").innerHTML = `<span>Carregando…</span>`; $("#cmp").innerHTML = "";
+    try { const r = await Promise.all(LISTA.map(u => B.desde(u, diaISO(n - 1)))); if (PER !== n) return; HIST = {}; LISTA.forEach((u, i) => { HIST[u.id] = r[i]; }); } catch (e) { console.warn(e); if (PER === n) $("#nm").innerHTML = `<span>Não consegui carregar. Confira a internet e toque no período de novo.</span>`; return; } }
+  desenha();
+}
+function desliga() { PARA.forEach(f => f()); PARA = []; LISTA.forEach(u => delete D[u.id]); }
+function liga() {
+  desliga(); DIA = diaISO(); $("#login").hidden = true; $("#app").hidden = false; try { localStorage.setItem("acaimania_dono", "1"); } catch (e) {}
+  PARA = LISTA.map(u => B.ouvir(u, d => { D[u.id] = d; desenha(); }, async e => { console.warn(e); if (!e || e.code !== "permission-denied") return aviso("Sem conexão com a unidade " + u.nome + ". Confira a internet."); await sai(); $("#er").textContent = "Esta conta não tem acesso ao Painel Central. Entre com o e-mail do proprietário."; }));
+}
+async function sai() { desliga(); try { localStorage.removeItem("acaimania_dono"); } catch (e) {} try { await B.sair(); } catch (e) {} $("#app").hidden = true; $("#login").hidden = false; $("#se").value = ""; $("#er").textContent = ""; }
+$("#fL").onsubmit = async e => { e.preventDefault(); $("#er").textContent = ""; TENTOU = true; try { await B.entrar($("#em").value.trim(), $("#se").value); if (DEMO) liga(); } catch (x) { $("#er").textContent = DEMO ? "Senha incorreta. Na demonstração a senha é 1234." : "E-mail ou senha incorretos."; } };
+$("#bS").onclick = sai; $("#per").onclick = e => { const b = e.target.closest("button"); if (b) periodo(+b.dataset.d); };
+$("#us").onclick = async e => { const b = e.target.closest("[data-ab]"); if (!b) return; const u = LISTA.find(x => x.id === b.dataset.ab), v = !D[u.id].aberto; b.disabled = true;
+  try { await B.abre(u, v); D[u.id].aberto = v; desenha(); aviso(`${u.nome} ${v ? "aberta: já recebe pedidos" : "fechada: não recebe pedidos"}`); } catch (x) { console.warn(x); b.disabled = false; aviso("Não foi possível mudar. Confira a internet."); } };
+const tema = () => { const e = localStorage.getItem("painel_tema") === "escuro"; document.body.classList.toggle("escuro", e); $("#bT").textContent = e ? "Modo claro" : "Modo escuro"; };
+$("#bT").onclick = () => { localStorage.setItem("painel_tema", document.body.classList.contains("escuro") ? "claro" : "escuro"); tema(); }; tema();
+const vira = () => { if (PARA.length && DIA !== diaISO()) liga(); }; setInterval(vira, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) vira(); });
+$("#em").value = UNID.CENTRAL; $("#dm").hidden = $("#md").hidden = !DEMO; B.logado(ok => { if (ok) liga(); });
+</script>
+</body>
+</html>
