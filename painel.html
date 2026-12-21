@@ -608,6 +608,8 @@ body .mn .top,body.claro .mn .top{background:var(--mbg)!important}
       <button id="bImp"><svg viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v6H7z"/></svg><span>Impressora</span><em class="est" id="nImp"></em></button>
       <button id="gbCard"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 16a7 7 0 0 1 14 0zM12 9V7M10.500 6.500h3"/></svg><span>Editar cardápio</span></button>
       <button id="bMoto"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h4l3-6h-4M16 11l-1.500-4H12M18 14l-2-3M4 11h5l2 3"/></svg><span>Motoboys</span></button>
+      <button id="bIfood"><img class="lgx" src="img/ifood.png" alt="" width="20" height="20"><span>iFood</span><em class="est" id="nIfood"></em></button>
+      <button id="b99food"><img class="lgx" src="img/99food.png" alt="" width="20" height="20"><span>99Food</span><em class="est" id="n99food"></em></button>
       <button id="bSair"><svg viewBox="0 0 24 24"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M10 12h10M17 8.500l3.500 3.500-3.500 3.500"/></svg><span>Sair</span></button>
     </nav>
   </aside>
@@ -1779,5 +1781,6 @@ desenhaItens=()=>{ window.redesenhaCard&&redesenhaCard(); };
 desenhaImp(); desenhaAuto(); if($("#app").style.display==="block") mostra("pedidos");
 </script>
 <script src="cobranca.js?v=1"></script>
+<script src="integracoes.js?v=1"></script>
 </body>
 </html>
