@@ -14,7 +14,7 @@ const semAc = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u03
 const nMesa = v => { const s = String(v ?? "").trim().replace(/^mesa\s*/i, ""); return /^\d+$/.test(s) ? String(+s) : s.toUpperCase(); };
 const hm = t => new Date(t).toLocaleTimeString("pt-BR", { timeZone: "America/Manaus", hour: "2-digit", minute: "2-digit" });
 const dur = t => { const m = Math.max(0, Math.floor((Date.now() - t) / 60000)); return m < 1 ? "agora" : m < 60 ? m + " min" : Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0"); };
-const ST = { recebido: "Aguardando aceite", preparo: "Em preparo", pronto: "Pronto", entregue: "Na mesa" };
+const ST = { recebido: "Aguardando o painel da loja", preparo: "Em preparo", pronto: "Pronto", entregue: "Na mesa" };
 
 /* ---------- estilo ---------- */
 const css = document.createElement("style");
@@ -63,6 +63,13 @@ textarea.gIn{height:auto;padding:12px 14px;display:block}.gIn::placeholder{color
 .gDu{display:flex;gap:10px}.gFo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gFo button{min-height:58px;border:2px solid #7d4a9e;border-radius:14px;background:transparent;font-weight:700;font-size:17px}#gar .gFo button.on{background:#a8e05f;border-color:#a8e05f;color:#210533}
 .gVz{padding:34px 10px;text-align:center;color:#d9c2e8;line-height:1.5}
 .gEr{color:#ffb4a8;font-weight:700;margin:12px 2px;line-height:1.4}
+.gTb{display:flex;gap:8px;margin:2px 0 14px}.gTb button{flex:1;min-height:50px;border-radius:12px;border:2px solid #7d4a9e;background:transparent;font-weight:700}#gar .gTb button.on{background:#a8e05f;border-color:#a8e05f;color:#210533}
+.gKp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.gKp div{background:#3b1057;border-radius:14px;padding:12px 14px}.gKp small{display:block;font-size:14px;color:#d9c2e8}.gKp b{font-size:22px;line-height:1.3}.gKp .w{grid-column:1/-1}.gKp .w b{font-size:34px;line-height:1.15}
+/* cardápio do cliente dentro da tela do garçom: a página de sempre aparece por baixo, com a barra da mesa em cima */
+html:has(body.gcard){scroll-padding-top:120px}
+body.gar.gcard{overflow:auto!important;padding-top:68px}body.gar.gcard.sheetOn{overflow:hidden!important}body.gar.gcard #pag0{display:block!important;overflow:clip;padding-bottom:90px}body.gar.gcard .cats{top:68px}
+body.gar.gcard #dlP,body.gar.gcard #unP,body.gar.gcard .addr,body.gar.gcard .igT,body.gar.gcard .foot{display:none!important}
+body.gar.gcard #gar{background:none;overflow:hidden;pointer-events:none}body.gar.gcard #gar .gw{max-width:none;padding-bottom:0}body.gar.gcard .gTop,body.gar.gcard .gFx,body.gar.gcard .gAv{pointer-events:auto}
 .gLo{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:380px;margin:0 auto;padding:24px 18px}
 .gLo img{width:150px;margin:0 auto 20px;display:block}.gLo h1{font-size:26px;margin:0 0 4px}.gLo .gB{margin-top:20px}`;
 document.head.appendChild(css);
@@ -72,14 +79,14 @@ document.title = "Garçom";
 const G = document.createElement("div"); G.id = "gar"; document.body.appendChild(G);
 
 /* ---------- estado ---------- */
-let NOME = "", PEDS = [], ALT = [], CARREGOU = false, CAT = "", BUSCA = "", ENV = false, PRONTOS = null, PENDE = {};
+let NOME = "", MEU = [], TODOS = [], PEDS = [], ALT = [], CARREGOU = false, CAT = "", BUSCA = "", ENV = false, PRONTOS = null, PENDE = {};
 
 /* um carrinho por mesa, guardado no aparelho: recarregar a tela não perde o que ainda não foi enviado */
 let CARR = {}; { const c = lsG(KC); if (c && c.dia === hojeISO()) CARR = c.m || {}; }
 const salvaCarr = () => lsS(KC, { dia: hojeISO(), m: CARR });
 const dados = k => CARR[k] || (CARR[k] = { itens: [], obs: "", nome: "" });
 const qtd = l => l.reduce((a, x) => a + x.q, 0), soma = l => l.reduce((a, x) => a + x.q * x.pr, 0);
-const rota = () => { const [v, k] = decodeURIComponent(location.hash.slice(1)).split("/"); return { v: v || "mesas", k: k || "" }; };
+const rota = () => { const [v, k] = decodeURIComponent(location.hash.slice(1)).split("/"); return { v: v || "meu", k: k || "" }; };
 const vai = h => { location.hash = h; };
 const mesas = () => { const s = new Set(listaMz()); PEDS.forEach(p => s.add(nMesa(p.mesa))); return [...s].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })); };
 const daMesa = k => PEDS.filter(p => nMesa(p.mesa) === k).sort((a, b) => a.criado - b.criado);
@@ -93,17 +100,30 @@ const topo = (t, sub, volta, dir) => `<div class="gTop">${volta ? `<button class
 const fechada = () => ABERTO ? "" : `<div class="gAv">A loja está fechada no painel. Abra a loja para lançar pedidos.</div>`;
 
 function tLogin() {
-  return `<form class="gLo" id="gLogin"><img src="img/logo.png" alt=""><h1>Tela do garçom</h1><p class="gNo">Demonstração: o cadastro e a senha de cada garçom ficam no painel, em Garçons.</p>
-  <label class="gLb" for="gN">Quem é você?</label><select class="gIn" id="gN">${GARCONS.listar().map(g => `<option value="${esc(g.id)}">${esc(g.nome)}</option>`).join("")}</select>
-  <label class="gLb" for="gS">Senha de 4 números</label><input class="gIn" id="gS" type="password" inputmode="numeric" autocomplete="off" required>
+  return `<form class="gLo" id="gLogin"><img src="img/logo.png" alt=""><h1>Tela do garçom</h1><p class="gNo">Entre com o seu nome e o seu telefone, do jeito que a loja cadastrou.</p>
+  <label class="gLb" for="gN">Seu nome</label><input class="gIn" id="gN" maxlength="30" autocomplete="username" required>
+  <label class="gLb" for="gS">Senha: seu telefone com DDD</label><input class="gIn" id="gS" type="tel" inputmode="tel" autocomplete="off" placeholder="92 90000-0000" required>
   <div class="gEr" id="gE" role="alert"></div><button class="gB">Entrar</button></form>`;
+}
+const abas = v => `<div class="gTb"><button data-vai="meu" class="${v === "meu" ? "on" : ""}" aria-pressed="${v === "meu"}">Meu painel</button><button data-vai="mesas" class="${v === "mesas" ? "on" : ""}" aria-pressed="${v === "mesas"}">Mesas e cardápio</button></div>`;
+/* painel do garçom: vendido = pedidos que ele lançou; recebido = pagamentos que ele registrou, de qualquer pedido */
+function tMeu() {
+  const tot = MEU.reduce((a, p) => a + (+p.total || 0), 0), f = {}; GARCONS.FORMAS.forEach(x => f[x] = 0);
+  TODOS.forEach(p => (p.pagamentos || []).forEach(x => { if (x.porId === EU.id) f[x.fp] = (f[x.fp] || 0) + (+x.v || 0); }));
+  const rec = Object.values(f).reduce((a, v) => a + v, 0), ab = MEU.reduce((a, p) => a + (p.mesaLib ? 0 : GARCONS.falta(p)), 0);
+  return topo("Meu painel", "Hoje · " + esc(NOME), "", `<button class="gIc" data-sair>Sair</button>`) + abas("meu")
+    + `<button class="gB" data-vai="mesas" style="margin-bottom:12px">Anotar pedido</button><div class="gKp"><div class="w"><small>Você vendeu hoje</small><b>${brl(tot)}</b></div><div><small>Pedidos</small><b>${MEU.length}</b></div><div><small>Ainda não pago</small><b>${brl(ab)}</b></div></div>
+    <div class="gTo"><span>Você recebeu</span><b>${brl(rec)}</b></div><div class="gKp">${Object.entries(f).map(([k, v]) => `<div><small>${esc(k)}</small><b>${brl(v)}</b></div>`).join("")}</div>
+    ${f.Dinheiro ? `<p class="gNo">Entregue ao caixa os ${brl(f.Dinheiro)} recebidos em dinheiro.</p>` : ""}
+    <div class="gLb">Seus pedidos</div>` + (MEU.length ? MEU.slice().sort((a, b) => b.criado - a.criado).map(p => { const r = p.mesaLib ? 0 : GARCONS.falta(p);
+      return `<div class="gP"><div class="h"><span>Mesa ${esc(nMesa(p.mesa))} · #${esc(p.num)}</span><span>${brl(+p.total || 0)}</span></div><div class="s">${hm(p.criado)} · ${ST[p.status] || esc(p.status)} · ${r ? "falta pagar " + brl(r) : "pago"}</div><p><small>${(p.itens || []).map(i => i.q + "x " + esc(i.n)).join(", ")}</small></p></div>`; }).join("") : `<div class="gVz">Você ainda não lançou pedidos hoje.</div>`);
 }
 function tMesas() {
   const ls = mesas(); let oc = 0;
   const h = ls.map(k => { const ps = daMesa(k), ch = !ps.length && chegou(k), pr = ps.some(p => p.status === "pronto"), n = qtd(dados(k).itens); if (ps.length || ch) oc++;
     const linha = pr ? "Pedido pronto" : ps.length ? brl(ps.reduce((a, p) => a + (+p.total || 0), 0)) : ch ? "Cliente na mesa" : "Livre";
-    return `<button class="gM${pr ? " pr" : ps.length || ch ? " oc" : ""}" data-vai="mesa/${esc(k)}" aria-label="Mesa ${esc(k)}, ${linha}"><b>${esc(k)}</b><span>${linha}${ps.length ? "<br>" + dur(ps[0].criado) : ""}${n ? `<br>${n} sem enviar` : ""}</span></button>`; }).join("");
-  return topo("Mesas", "Garçom: " + esc(NOME), "", `<button class="gIc" data-sair>Sair</button>`) + fechada()
+    return `<button class="gM${pr ? " pr" : ps.length || ch ? " oc" : ""}" data-vai="${ps.length || ch ? "mesa" : "pedir"}/${esc(k)}" aria-label="Mesa ${esc(k)}, ${linha}"><b>${esc(k)}</b><span>${linha}${ps.length ? "<br>" + dur(ps[0].criado) : ""}${n ? `<br>${n} sem enviar` : ""}</span></button>`; }).join("");
+  return topo("Qual é a mesa?", "Garçom: " + esc(NOME), "", `<button class="gIc" data-sair>Sair</button>`) + abas("mesas") + fechada()
     + `<div class="gLeg"><span>${ls.length - oc} livres</span><span>${oc} ocupadas</span></div>` + (CARREGOU ? `<div class="gMs">${h}</div>` : `<div class="gVz">Carregando as mesas…</div>`);
 }
 function tMesa(k) {
@@ -133,8 +153,10 @@ function listaItens(k) {
       || `<div class="gVz">Nenhum item encontrado. Tente outro nome.</div>`);
 }
 const barra = k => { const l = dados(k).itens, n = qtd(l); return n ? `<div class="gFx"><div><button class="gB" data-vai="revisar/${esc(k)}"><span>Revisar pedido (${n})</span><span>${brl(soma(l))}</span></button></div></div>` : ""; };
+/* o mesmo cardápio que o cliente vê */
+const tCard = k => topo("Mesa " + esc(k), "Toque no item para anotar", daMesa(k).length ? "mesa/" + esc(k) : "mesas", `<button class="gIc" data-vai="buscar/${esc(k)}">Buscar</button>`) + fechada() + barra(k);
 function tPedir(k) {
-  return topo("Mesa " + esc(k), "Escolha os itens", "mesa/" + esc(k)) + fechada()
+  return topo("Buscar item", "Mesa " + esc(k), "pedir/" + esc(k)) + fechada()
     + `<input class="gIn" id="gBu" type="search" placeholder="Buscar item" aria-label="Buscar item" value="${esc(BUSCA)}" autocomplete="off"><div id="gLi">${listaItens(k)}</div><div id="gBa">${barra(k)}</div>`;
 }
 function tRevisar(k) {
@@ -164,10 +186,11 @@ async function recebe(k) { const x = contaRec(k); if (!x || RECEB || $("#gRec").
   catch (e) { RECEB = false; contaRec(k); $("#gE").textContent = e.message || "O pagamento não foi registrado. Tente de novo."; } }
 let ULT = "", HTML = "";
 function desenha() {
-  const r = rota(), ch = NOME ? r.v + "/" + r.k : "login", ok = r.v === "mesas" || mesas().includes(r.k);
+  const r = rota(), ch = NOME ? r.v + "/" + r.k : "login", ok = r.v === "mesas" || r.v === "meu" || mesas().includes(r.k);
   /* não redesenha por baixo de quem está digitando */
-  if (ch === ULT && G.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { if (r.v === "pedir" && NOME) parcial(r.k); return; }
-  const h = `<div class="gw" style="${ch === "login" ? "height:100%" : ""}">${!NOME ? tLogin() : !ok && CARREGOU ? topo("Mesa não encontrada", "", "mesas") : r.v === "mesa" ? tMesa(r.k) : r.v === "pedir" ? tPedir(r.k) : r.v === "revisar" ? tRevisar(r.k) : r.v === "receber" ? tReceber(r.k) : tMesas()}</div>`;
+  if (ch === ULT && G.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { if (r.v === "buscar" && NOME) parcial(r.k); return; }
+  const card = !!NOME && r.v === "pedir" && ok; if (card && !document.body.classList.contains("gcard")) { CART = []; upd(); } document.body.classList.toggle("gcard", card);
+  const h = `<div class="gw" style="${ch === "login" ? "height:100%" : ""}">${!NOME ? tLogin() : !ok && CARREGOU ? topo("Mesa não encontrada", "", "mesas") : r.v === "meu" ? tMeu() : r.v === "mesa" ? tMesa(r.k) : r.v === "pedir" ? tCard(r.k) : r.v === "buscar" ? tPedir(r.k) : r.v === "revisar" ? tRevisar(r.k) : r.v === "receber" ? tReceber(r.k) : tMesas()}</div>`;
   if (h === HTML && ch === ULT) return r.v === "receber" ? void contaRec(r.k) : undefined; const y = ch === ULT ? G.scrollTop : 0, c = ch === ULT && G.querySelector(".gCh"), x = c ? c.scrollLeft : 0;
   G.innerHTML = h; HTML = h; ULT = ch; if (NOME && r.v === "receber") contaRec(r.k); G.scrollTop = y; const c2 = G.querySelector(".gCh"); if (c2) { c2.scrollLeft = x; const on = !c && c2.querySelector(".on"); if (on) c2.scrollLeft = on.offsetLeft - 60; }
 }
@@ -175,8 +198,8 @@ function parcial(k) { const c = G.querySelector(".gCh"), x = c ? c.scrollLeft : 
 
 /* ---------- item: quem monta é o cardápio (openP/openS/Adicionar); aqui só recolhe para o carrinho da mesa ---------- */
 function abre(id, simp) { CART = []; simp ? openS(id) : openP(id); }
-$("#addB").addEventListener("click", () => { const r = rota(); if (!CART.length || r.v !== "pedir") return; const l = dados(r.k).itens;
-  CART.forEach(x => { const e = l.find(y => y.key === x.key && y.pr === x.pr); if (e) e.q += x.q; else l.push({ ...x }); }); CART = []; upd(); salvaCarr(); parcial(r.k); });
+$("#addB").addEventListener("click", () => { const r = rota(); if (!CART.length || (r.v !== "pedir" && r.v !== "buscar")) return; const l = dados(r.k).itens;
+  CART.forEach(x => { const e = l.find(y => y.key === x.key && y.pr === x.pr); if (e) e.q += x.q; else l.push({ ...x }); }); CART = []; upd(); salvaCarr(); if (r.v === "pedir") desenha(); else parcial(r.k); });
 
 /* ---------- enviar ---------- */
 async function envia(k) {
@@ -195,8 +218,8 @@ async function envia(k) {
 /* ---------- toques ---------- */
 G.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const r = rota(), s = b.dataset;
-  if (s.vai) { if (/^mesa/.test(s.vai)) BUSCA = ""; if (/^receber/.test(s.vai)) RC = { fp: "", v: "", rec: "" }; return vai(s.vai); }
-  if ("sair" in s) { try { localStorage.removeItem(KN); } catch (x) {} NOME = ""; EU = null; vai("mesas"); return desenha(); }
+  if (s.vai) { if (/^(mesa|pedir)/.test(s.vai)) BUSCA = ""; if (/^receber/.test(s.vai)) RC = { fp: "", v: "", rec: "" }; return vai(s.vai); }
+  if ("sair" in s) { try { localStorage.removeItem(KN); } catch (x) {} NOME = ""; EU = null; vai("meu"); return desenha(); }
   if (s.fp) { RC.fp = s.fp; RC.v = $("#gVa").value; HTML = ""; return desenha(); }
   if (b.id === "gRec") return recebe(r.k);
   if (s.cat) { CAT = s.cat; return parcial(r.k); }
@@ -208,15 +231,16 @@ G.addEventListener("click", e => {
 });
 G.addEventListener("input", e => { const r = rota(), t = e.target;
   if (t.id === "gVa") { RC.v = t.value; contaRec(r.k); } if (t.id === "gRe") { RC.rec = t.value; contaRec(r.k); } if (t.id === "gBu") { BUSCA = t.value; parcial(r.k); } if (t.id === "gNo") { dados(r.k).nome = t.value; salvaCarr(); } if (t.id === "gOb") { dados(r.k).obs = t.value; salvaCarr(); } });
-G.addEventListener("submit", e => { e.preventDefault(); const g = GARCONS.listar().find(x => x.id === $("#gN").value);
+G.addEventListener("submit", e => { e.preventDefault(); const g = GARCONS.entrar($("#gN").value, $("#gS").value);
   if (DB.modo !== "demo") { $("#gE").textContent = "Esta tela ainda só funciona em demonstração."; return; }
-  if (!g || $("#gS").value !== g.pin) { $("#gE").textContent = g ? "Senha incorreta." : "Cadastre um garçom no painel, em Garçons."; return; }
-  EU = g; NOME = g.nome; try { localStorage.setItem(KN, g.id); } catch (x) {} document.activeElement.blur(); vai("mesas"); desenha(); });
+  if (!g) { $("#gE").textContent = "Nome ou telefone não confere com o cadastro. Neste teste, o cadastro só vale no mesmo navegador do painel."; return; }
+  EU = g; NOME = g.nome; MEU = TODOS.filter(p => p.garcomId === g.id); try { localStorage.setItem(KN, g.id); } catch (x) {} document.activeElement.blur(); vai("meu"); desenha(); });
 addEventListener("hashchange", () => { hide(); desenha(); });
 
 /* ---------- ao vivo ---------- */
-if (DB.modo === "demo") GARCONS.ouvir(() => { let id = ""; try { id = localStorage.getItem(KN) || ""; } catch (e) {} EU = GARCONS.listar().find(x => x.id === id) || null; NOME = EU ? EU.nome : ""; if (CARREGOU) { HTML = ""; desenha(); } });
+if (DB.modo === "demo") GARCONS.ouvir(() => { let id = ""; try { id = localStorage.getItem(KN) || ""; } catch (e) {} EU = GARCONS.listar().find(x => x.id === id) || null; NOME = EU ? EU.nome : ""; MEU = EU ? TODOS.filter(p => p.garcomId === EU.id) : []; if (CARREGOU) { HTML = ""; desenha(); } });
 if (DB.modo === "demo") DB.ouvirHoje(l => {
+  TODOS = l.filter(p => p.modo === "mesa" && !p.tipo && !p.alteraDe && !p.alteracaoDe && p.status !== "cancelado" && p.dia === hojeISO()); MEU = EU ? TODOS.filter(p => p.garcomId === EU.id) : [];
   PEDS = l.filter(p => p.modo === "mesa" && !p.tipo && !p.alteraDe && !p.alteracaoDe && p.status !== "cancelado" && !p.mesaLib && nMesa(p.mesa));
   ALT = l.filter(p => p.tipo === "chegada" && p.status === "recebido" && Date.now() - p.criado < 45 * 6e4); CARREGOU = true;
   const pr = new Set(PEDS.filter(p => p.status === "pronto").map(p => p.id)), novo = PRONTOS && PEDS.find(p => pr.has(p.id) && !PRONTOS.has(p.id)); PRONTOS = pr;

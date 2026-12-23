@@ -1,6 +1,6 @@
 /* =====================================================================
    GARÇONS · dados usados pelo painel (garcons.js) e pela tela do garçom (garcom.js)
-   Só demonstração: cadastro e senhas ficam neste navegador. Numa loja real a senha NÃO pode ir
+   Só demonstração: o cadastro (nome e telefone, que é a senha) fica neste navegador. Numa loja real a senha NÃO pode ir
    para o banco assim: cada garçom precisa de um login próprio no Firebase.
    ===================================================================== */
 window.GARCONS = (() => {
@@ -9,7 +9,7 @@ window.GARCONS = (() => {
   let bc = null, bp = null; const avisa = () => subs.forEach(f => f());
   try { bc = new BroadcastChannel(K); bc.onmessage = avisa; bp = new BroadcastChannel(KP); } catch (e) {}
   addEventListener("storage", e => { if (e.key === K) avisa(); });
-  const listar = () => { try { const l = JSON.parse(localStorage.getItem(K) || "null"); if (Array.isArray(l)) return l; } catch (e) {} return [{ id: "gteste", nome: "Garçom Teste", tel: "", foto: "", pin: "1234" }]; };
+  const listar = () => { try { const l = JSON.parse(localStorage.getItem(K) || "null"); if (Array.isArray(l)) return l; } catch (e) {} return [{ id: "gteste", nome: "Garçom Teste", tel: "92900000000", foto: "" }]; };
   const pago = p => c((p.pagamentos || []).reduce((a, x) => a + (+x.v || 0), 0));
   const falta = p => Math.max(0, c((+p.total || 0) - pago(p)));
   const atualizar = async (id, ch) => { if (DB.atualizar) return DB.atualizar(id, ch); if (DB.modo !== "demo") throw new Error("Só em demonstração");
@@ -18,6 +18,11 @@ window.GARCONS = (() => {
   return {
     FORMAS: ["Dinheiro", "Pix", "Débito", "Crédito"], listar, pago, falta, atualizar,
     salvar(l) { localStorage.setItem(K, JSON.stringify(l)); bc && bc.postMessage(1); avisa(); },
+    /* entrada do garçom: nome (inteiro, ou só o primeiro se não houver outro igual) + telefone com DDD */
+    fone(v) { const t = String(v || "").replace(/\D/g, ""); return t.startsWith("55") && t.length > 11 ? t.slice(2) : t; },
+    entrar(nome, senha) { const n = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " "), q = n(nome), l = listar(), t = this.fone(senha); if (!q || t.length < 10) return null;
+      let a = l.filter(g => n(g.nome) === q); if (!a.length) a = l.filter(g => n(g.nome).split(" ")[0] === q); return a.length === 1 && this.fone(a[0].tel) === t ? a[0] : null; },
+    link: () => new URL("garcom.html" + (window.UNID && UNID.atual ? "?u=" + UNID.atual.k : ""), location.href).href,
     ouvir(f) { subs.add(f); f(); },
     num(v) { const x = parseFloat(String(v || "").replace(/[^\d,.]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")); return isFinite(x) ? c(x) : 0; },
     resta: ps => c(ps.reduce((a, p) => a + falta(p), 0)),

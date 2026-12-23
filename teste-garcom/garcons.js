@@ -17,9 +17,9 @@ $("#bMoto").insertAdjacentHTML("afterend", `<button id="bGarcom"><svg viewBox="0
 $("#moto").insertAdjacentHTML("afterend", `<section id="garcons" class="vw"><div class="ih" id="grcBarra"><input type="date" id="grcData" aria-label="Dia"><div class="vsw" role="group" aria-label="Como ver os garçons"><button data-gcv="mini">Miniatura</button><button data-gcv="lista">Lista</button></div><button class="tb vm" id="grcNovo">Cadastrar garçom</button></div><div id="grcRes"></div><div id="grcLista"></div></section>`);
 $("#mMb").insertAdjacentHTML("afterend", `<div id="mGc" class="mdl"><div class="bx"><div class="mh"><h3 id="grcT"></h3><button class="xx" data-fecha="mGc" aria-label="Fechar">✕</button></div>
   <div class="mbf"><span id="grcPv"></span><div><label class="tb vm">Escolher foto<input type="file" accept="image/*" id="grcFile"></label><button class="tb" type="button" id="grcTira">Tirar foto</button></div></div>
-  <div class="gfm"><label for="grcNome">Nome</label><input id="grcNome" maxlength="30" autocomplete="off"><label for="grcTel">WhatsApp com DDD (opcional)</label><input id="grcTel" type="tel" inputmode="tel" autocomplete="off"><label for="grcPin">Senha de 4 números</label><input id="grcPin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <div class="gfm"><label for="grcNome">Nome</label><input id="grcNome" maxlength="30" autocomplete="off"><label for="grcTel">WhatsApp com DDD (será a senha dele)</label><input id="grcTel" type="tel" inputmode="tel" autocomplete="off"></div>
   <div class="gerr" id="grcErr" role="alert"></div><div class="gfb"><button class="big" id="grcSalva">Salvar garçom</button><button class="tb" id="grcDel">Excluir garçom</button></div>
-  <p class="mp" style="margin-top:12px">O garçom entra na tela dele com o nome e esta senha. Na demonstração, o cadastro fica só neste navegador.</p></div></div>
+  <p class="mp" style="margin-top:12px">O garçom entra com o nome e o telefone. Depois de salvar, envie o link para ele. Neste teste, o cadastro fica só neste navegador.</p></div></div>
 <div id="mRecG" class="mdl"><div class="bx"><div class="mh"><h3>Receber · Mesa <span id="rgN"></span></h3><button class="xx" data-fecha="mRecG" aria-label="Fechar">✕</button></div><div id="rgT"></div>
   <div id="rgF"><p class="mp" style="margin-top:10px">Como a mesa pagou?</p><div class="gfo">${FM.map(([k]) => `<button data-rgf="${k}" aria-pressed="false">${k}</button>`).join("")}</div>
   <div class="gfm"><label for="rgV">Valor pago nesta forma</label><input id="rgV" inputmode="decimal" autocomplete="off"><label for="rgR" id="rgRl">Quanto o cliente entregou em dinheiro (opcional)</label><input id="rgR" inputmode="decimal" autocomplete="off"></div></div>
@@ -49,7 +49,7 @@ function desenhaG() { const { d, hj, r } = grupos(); $$("[data-gcv]").forEach(b 
   $("#grcRes").innerHTML = "";
   $("#grcLista").innerHTML = r.length ? `<div class="mgr ${VIS}">${r.map(y => { const s = contas(y.ps); return `<button class="mbc" data-gcart="${esc(y.k)}">${avMoto(y.g, y.nome)}<span class="mbn"><b>${quem(y)}</b><small>${sub(y)}</small></span><span class="mbx"><span><small>Pedidos</small><b>${y.ps.length}</b></span><span><small>Vendido</small><b>${R(s.tot)}</b></span></span><span class="mbp">${blocos(s).map(([n, v]) => `<span class="${v ? "" : "z"}"><small>${n.replace("Cartão de ", "").replace(/^./, a => a.toUpperCase())}</small><b>${R(v)}</b></span>`).join("")}</span></button>`; }).join("")}</div>` : `<div class="nada">Nenhum garçom cadastrado. Toque em Cadastrar garçom para começar.</div>`; }
 function carteira(x, d, hj) { const s = contas(x.ps);
-  $("#grcRes").innerHTML = `<button class="tb mvz" data-grcvolta>← Todos os garçons</button><div class="cth">${avMoto(x.g, x.nome)}<div><h2>${quem(x)}</h2><small>${sub(x)}</small></div><span class="sp"></span>${x.g ? `<div class="ih">${x.g.tel ? `<button class="tb" data-wa2="${esc(x.g.tel)}">Chamar no WhatsApp</button>` : ""}<button class="tb" data-gced="${esc(x.g.id)}">Editar cadastro</button></div>` : ""}</div>
+  $("#grcRes").innerHTML = `<button class="tb mvz" data-grcvolta>← Todos os garçons</button><div class="cth">${avMoto(x.g, x.nome)}<div><h2>${quem(x)}</h2><small>${sub(x)}</small></div><span class="sp"></span>${x.g ? `<div class="ih">${x.g.tel ? `<button class="tb" data-wa2="${esc(x.g.tel)}">Chamar no WhatsApp</button>` : ""}<button class="tb vm" data-grlink="${esc(x.g.id)}">Enviar link no WhatsApp</button><button class="tb" data-grcopia>Copiar link</button><button class="tb" data-gced="${esc(x.g.id)}">Editar cadastro</button></div>` : ""}</div>
     <div class="ctt"><div class="tx"><small>Vendido ${hj ? "hoje" : "em " + dataBR(d)}</small><b>${R(s.tot)}</b></div><div><small>Pedidos</small><b>${x.ps.length}</b></div><div><small>Ainda não pago</small><b>${R(s.aberto)}</b></div></div>
     <div class="cpg"><h3>Como os clientes pagaram</h3><div class="g">${blocos(s).slice(0, -1).map(([n, v]) => `<div><small>${n}</small><b>${R(v)}</b></div>`).join("")}</div>
     ${x.nome ? `<h3>Dinheiro com o garçom</h3><div class="g"><div><small>Recebeu em dinheiro e deve entregar ao caixa</small><b>${R(x.mao)}</b></div></div>` : ""}</div>`;
@@ -62,16 +62,26 @@ $("#bGarcom").onclick = () => { ABRE = null; mostra("garcons"); }; $("#grcData")
 { const p0 = window.posDesenha; window.posDesenha = () => { p0 && p0(); if (VIEW === "garcons" && $("#grcData").value === hojeISO()) desenhaG(); if ($("#mRecG").classList.contains("on")) desenhaR(); }; }
 G.ouvir(() => { if (VIEW === "garcons") desenhaG(); });
 
+/* ---------- pedido do garçom: não espera aceite, vai direto para a impressora ----------
+   Na loja real, com o painel aberto em mais de um aparelho, só um pode imprimir: isso precisa ser reservado no banco. */
+const INDO = new Set();
+async function direto(p) { if (INDO.has(p.id)) return; INDO.add(p.id); ACEITE_AQUI.add(p.id);
+  const faz = async () => { let a = p; try { a = JSON.parse(localStorage.getItem("demo_pedidos_" + LOJA_ID) || "[]").find(x => x.id === p.id) || p; } catch (e) {} if (a.status !== "recebido") return; await DB.status(p.id, "preparo"); filaImprime({ ...p, status: "preparo" }); toastS("Mesa " + p.mesa + " (" + p.garcom + "): pedido enviado para a impressora"); };
+  try { await (navigator.locks ? navigator.locks.request("garcom_" + p.id, faz) : faz()); } catch (e) { INDO.delete(p.id); } finally { ACEITE_AQUI.delete(p.id); } }
+{ const p1 = window.posDesenha; window.posDesenha = () => { p1 && p1(); PED.filter(p => p.garcomId && p.modo === "mesa" && p.status === "recebido" && !INDO.has(p.id)).forEach(p => setTimeout(direto, 0, p)); }; }
+
+setTimeout(() => { PED.length && window.posDesenha(); }, 1500);   /* pedidos que chegaram com o painel fechado */
+
 /* ---------- cadastro ---------- */
 const pv = () => { $("#grcPv").innerHTML = avMoto({ nome: $("#grcNome").value.trim() || "?", foto: ED.foto }); $("#grcTira").style.display = ED.foto ? "" : "none"; };
-function abreG(g) { ED = { id: g ? g.id : "", foto: g && g.foto || "" }; $("#grcT").textContent = g ? "Editar garçom" : "Cadastrar garçom"; $("#grcNome").value = g ? g.nome : ""; $("#grcTel").value = g && g.tel ? fmtTel(g.tel) : ""; $("#grcPin").value = g ? g.pin : ""; $("#grcErr").textContent = ""; $("#grcDel").style.display = g ? "" : "none"; pv(); $("#mGc").classList.add("on"); }
+function abreG(g) { ED = { id: g ? g.id : "", foto: g && g.foto || "" }; $("#grcT").textContent = g ? "Editar garçom" : "Cadastrar garçom"; $("#grcNome").value = g ? g.nome : ""; $("#grcTel").value = g && g.tel ? fmtTel(g.tel) : ""; $("#grcErr").textContent = ""; $("#grcDel").style.display = g ? "" : "none"; pv(); $("#mGc").classList.add("on"); }
 $("#grcNovo").onclick = () => abreG(); $("#grcTira").onclick = () => { ED.foto = ""; pv(); }; $("#grcNome").oninput = () => { if (!ED.foto) pv(); };
 $("#grcFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { ED.foto = await fotoMoto(f); pv(); } catch (x) { $("#grcErr").textContent = "Não consegui abrir essa foto. Escolha outra (JPG ou PNG)."; } };
-$("#grcSalva").onclick = () => { const nome = $("#grcNome").value.trim(), pin = $("#grcPin").value.trim(), er = t => { $("#grcErr").textContent = t; }; let t = $("#grcTel").value.replace(/\D/g, ""); if (t.startsWith("55") && t.length > 11) t = t.slice(2);
-  if (!nome) return er("Digite o nome do garçom."); if (t && (t.length < 10 || t.length > 11)) return er("Digite o WhatsApp com DDD ou deixe em branco."); if (!/^\d{4}$/.test(pin)) return er("A senha precisa ter 4 números.");
+$("#grcSalva").onclick = () => { const nome = $("#grcNome").value.trim(), er = t => { $("#grcErr").textContent = t; }; let t = $("#grcTel").value.replace(/\D/g, ""); if (t.startsWith("55") && t.length > 11) t = t.slice(2);
+  if (!nome) return er("Digite o nome do garçom."); if (t.length < 10 || t.length > 11) return er("Digite o WhatsApp com DDD. Ele é a senha do garçom.");
   const l = G.listar(); if (l.some(g => g.id !== ED.id && nk(g.nome) === nk(nome))) return er("Já existe um garçom com esse nome. Coloque o sobrenome para não misturar as vendas.");
-  const v = l.find(g => g.id === ED.id), n = { nome, tel: t, foto: ED.foto, pin }; if (v) Object.assign(v, n); else l.push({ id: "g" + Date.now().toString(36), ...n });
-  try { G.salvar(l); } catch (e) { return er("A memória deste navegador está cheia. Salve sem a foto."); } fechaM("mGc"); toastS(nome + " salvo"); };
+  const v = l.find(g => g.id === ED.id), n = { nome, tel: t, foto: ED.foto }, id = v ? v.id : "g" + Date.now().toString(36); if (v) { Object.assign(v, n); delete v.pin; } else l.push({ id, ...n });
+  try { if (!v) ABRE = "id:" + id; G.salvar(l); } catch (e) { ABRE = null; return er("A memória deste navegador está cheia. Salve sem a foto."); } fechaM("mGc"); toastS(v ? nome + " salvo" : nome + " salvo. Agora envie o link"); };
 $("#grcDel").onclick = () => { const g = G.listar().find(x => x.id === ED.id); if (!g || !confirm(`Excluir ${g.nome} do cadastro? As vendas continuam salvas nos pedidos.`)) return; G.salvar(G.listar().filter(x => x.id !== g.id)); fechaM("mGc"); };
 
 /* ---------- receber a mesa: a mesa só é liberada com a forma de pagamento registrada ---------- */
@@ -98,6 +108,9 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
   if (d.gcv) { VIS = d.gcv; try { localStorage.setItem("painel_garcons_ver", VIS); } catch (x) {} desenhaG(); }
   if (d.gcart != null) { ABRE = d.gcart; desenhaG(); scrollTo(0, 0); } if ("grcvolta" in d) { ABRE = null; desenhaG(); }
   if (d.gced) { const g = G.listar().find(x => x.id === d.gced); g && abreG(g); }
+  if (d.grlink) { const g = G.listar().find(x => x.id === d.grlink); if (!g || !g.tel) return toastS("Cadastre o WhatsApp deste garçom primeiro");
+    window.open("https://wa.me/55" + G.fone(g.tel) + "?text=" + encodeURIComponent("Olá, " + g.nome + "! Este é o seu acesso de garçom para anotar os pedidos:\n" + G.link() + "\n\nEntre com o seu nome (" + g.nome + "). A senha é este seu telefone, com DDD."), "_blank", "noopener"); }
+  if ("grcopia" in d) navigator.clipboard.writeText(G.link()).then(() => toastS("Link copiado"), () => prompt("Copie o link:", G.link()));
   if (d.rgf) { RF = d.rgf; desenhaR(); if (RF === "Dinheiro") $("#rgR").focus(); }
   if (d.rgd && confirm("Desfazer este pagamento? O valor volta a ficar em aberto.")) G.desfazer(daMesa(), +d.rgd).then(desenhaR, x => alert(ERRO(x))); });
 })();
