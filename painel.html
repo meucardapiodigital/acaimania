@@ -1608,7 +1608,7 @@ aplicaPagina(); desenhaImp(); desenhaChips(); desenhaStt(); desenhaMesas(); auto
 <script>
 /* =================== Açaí Mania: telas próprias deste painel =================== */
 const NOMEP=n=>String(n||"").trim();
-const formaPag=s=>/pix/i.test(s)?"Pix":/dinheiro/i.test(s)?"Dinheiro":"Cartão";
+const formaPag=s=>/a pagar/i.test(s)?"A pagar":/ \+ /.test(s)?"Dividido":/pix/i.test(s)?"Pix":/dinheiro/i.test(s)?"Dinheiro":"Cartão";
 /* quanto do pedido foi em cada forma (usa a divisão da conta quando ela fecha com o total) */
 function porForma(p){ const g={Dinheiro:0,Pix:0,"Cartão":0}, l=p.pagamentos||[], s=l.reduce((a,x)=>a+(+x.v||0),0);
   if(l.length&&Math.abs(s-p.total)<0.02) l.forEach(x=>g[formaPag(x.fp)]+=+x.v||0); else g[formaPag(p.pag)]+=+p.total||0; return g; }
@@ -1782,5 +1782,6 @@ desenhaImp(); desenhaAuto(); if($("#app").style.display==="block") mostra("pedid
 </script>
 <script src="cobranca.js?v=1"></script>
 <script src="integracoes.js?v=1"></script>
+<script src="garcom-dados.js?v=1"></script><script src="garcons.js?v=1"></script>
 </body>
 </html>
